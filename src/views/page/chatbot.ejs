@@ -1,0 +1,80 @@
+<%- include('../layouts/header', { title: 'Chatbot AI - Admin Toko', activePage: 'chatbot' }) %>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-custom bg-white mb-4">
+      <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex align-items-center justify-content-between">
+        <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-chat-dots-fill me-2 text-primary"></i> Chatbot AI (Gemini)</h5>
+        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Online</span>
+      </div>
+      
+      <div class="card-body px-4 pb-4">
+        <div class="chat-container mb-3 d-flex flex-column" id="chatBox">
+          <div class="chat-bubble bot shadow-sm">
+            Halo! Saya asisten AI Anda. Ada yang bisa saya bantu hari ini terkait toko Anda?
+          </div>
+        </div>
+
+        <div class="input-group">
+          <input
+            type="text"
+            id="userInput"
+            class="form-control py-2.5 px-3 border-end-0"
+            placeholder="Ketik pesan Anda di sini..."
+            onkeypress="if (event.key === 'Enter') sendMsg();"
+            style="border-top-left-radius: 20px; border-bottom-left-radius: 20px;"
+          />
+          <button class="btn btn-primary px-4" type="button" onclick="sendMsg()" style="border-top-right-radius: 20px; border-bottom-right-radius: 20px;">
+            <i class="bi bi-send-fill me-1"></i> Kirim
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function addMsg(text, isUser) {
+    const box = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "chat-bubble shadow-sm " + (isUser ? "user" : "bot");
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendMsg() {
+    const input = document.getElementById("userInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    addMsg(msg, true);
+    input.value = "";
+    
+    addMsg("Mengetik...", false);
+
+    try {
+      const res = await fetch("/chatbot/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg }),
+      });
+      const data = await res.json();
+      
+      const box = document.getElementById("chatBox");
+      if (box.lastChild) {
+        box.lastChild.remove();
+      }
+      
+      addMsg(data.reply, false);
+    } catch (error) {
+      const box = document.getElementById("chatBox");
+      if (box.lastChild) {
+        box.lastChild.remove();
+      }
+      addMsg("Gagal menghubungi AI. Silakan coba beberapa saat lagi.", false);
+    }
+  }
+</script>
+
+<%- include('../layouts/footer') %>

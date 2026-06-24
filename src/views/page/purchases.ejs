@@ -1,0 +1,95 @@
+<%- include('../layouts/header', { title: 'Pembelian - Admin Toko', activePage: 'purchases' }) %>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card card-custom bg-white mb-4">
+      <div class="card-header bg-transparent border-0 pt-4 px-4">
+        <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-cart-plus me-2 text-primary"></i> Input Pembelian</h5>
+      </div>
+      <div class="card-body px-4 pb-4">
+        <% if (typeof error !== 'undefined' && error === 'stock_kurang') { %>
+          <div class="alert alert-danger border-0 small py-2 shadow-sm mb-3">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> Gagal! Stock produk tidak mencukupi.
+          </div>
+        <% } %>
+        <form action="/admin/pembelian/tambah" method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Pilih Produk</label>
+            <select name="produk_id" class="form-select py-2" required>
+              <% produk.forEach(p => { %>
+                <option value="<%= p.id %>">
+                  <%= p.nama %> - Rp <%= p.harga.toLocaleString('id-ID') %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Jumlah</label>
+            <input type="number" name="jumlah" class="form-control py-2" min="1" required placeholder="Contoh: 1">
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-semibold shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Tambah Pembelian
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card card-custom bg-white mb-4">
+      <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex align-items-center justify-content-between">
+        <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-receipt me-2 text-primary"></i> Daftar Pembelian</h5>
+      </div>
+      <div class="card-body px-4 pb-4">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary text-uppercase fs-7 fw-semibold">
+              <tr>
+                <th class="py-3">ID</th>
+                <th class="py-3">Produk</th>
+                <th class="py-3 text-center">Jumlah</th>
+                <th class="py-3">Total</th>
+                <th class="py-3">Status</th>
+                <th class="py-3">Tanggal</th>
+                <th class="py-3 text-end">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (pembelian.length === 0) { %>
+                <tr>
+                  <td colspan="7" class="text-center text-muted py-4">Belum ada data pembelian.</td>
+                </tr>
+              <% } else { %>
+                <% pembelian.forEach(p => { %>
+                  <tr>
+                    <td class="fw-medium text-secondary">#<%= p.id %></td>
+                    <td><span class="fw-bold text-dark"><%= p.nama_produk %></span></td>
+                    <td class="text-center fw-medium"><%= p.jumlah %></td>
+                    <td class="fw-semibold text-dark">Rp <%= p.total_harga.toLocaleString('id-ID') %></td>
+                    <td>
+                      <span class="badge rounded-pill px-2.5 py-1.5 fs-7 <%= p.status === 'aktif' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %>">
+                        <%= p.status %>
+                      </span>
+                    </td>
+                    <td class="text-secondary small"><%= p.tanggal %></td>
+                    <td class="text-end">
+                      <% if (p.status === 'aktif') { %>
+                        <form action="/admin/pembelian/cancel/<%= p.id %>" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan transaksi pembelian ini?')">
+                          <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1 rounded-pill">
+                            <i class="bi bi-x-circle"></i> Cancel
+                          </button>
+                        </form>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>

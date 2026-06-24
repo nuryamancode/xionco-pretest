@@ -1,0 +1,202 @@
+<%- include('../layouts/header', { title: 'Produk & Stock - Admin Toko', activePage: 'products' }) %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">Daftar Produk & Stock</h3>
+    <p class="text-secondary mb-0">Kelola katalog produk, kategori, harga, dan jumlah stock barang Anda.</p>
+  </div>
+  <button class="btn btn-primary d-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
+    <i class="bi bi-plus-lg"></i>
+    <span class="fw-semibold">Tambah Produk</span>
+  </button>
+</div>
+
+<% if (typeof success !== 'undefined' && success) { %>
+  <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i> <%= success %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= error %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<div class="card card-custom bg-white mb-4">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light text-secondary text-uppercase fs-7 fw-semibold">
+          <tr>
+            <th class="py-3 ps-4">ID</th>
+            <th class="py-3">Nama Produk</th>
+            <th class="py-3">Kategori</th>
+            <th class="py-3">Harga</th>
+            <th class="py-3 text-center">Stock</th>
+            <th class="py-3 text-end pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (produk.length === 0) { %>
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">Belum ada data produk. Silakan tambahkan produk baru.</td>
+            </tr>
+          <% } else { %>
+            <% produk.forEach(p => { %>
+              <tr>
+                <td class="ps-4 fw-medium text-secondary">#<%= p.id %></td>
+                <td>
+                  <span class="fw-bold text-dark d-block"><%= p.nama %></span>
+                </td>
+                <td>
+                  <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 fs-7 rounded-pill">
+                    <%= p.kategori || 'Tanpa Kategori' %>
+                  </span>
+                </td>
+                <td class="fw-semibold text-dark">Rp <%= p.harga.toLocaleString('id-ID') %></td>
+                <td class="text-center">
+                  <span class="badge px-3 py-2 fs-7 rounded-pill <%= p.stock > 10 ? 'bg-success-subtle text-success' : p.stock > 0 ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger' %>">
+                    <%= p.stock %> Unit
+                  </span>
+                </td>
+                <td class="text-end pe-4">
+                  <div class="d-inline-flex gap-2">
+                    <button class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" 
+                      data-id="<%= p.id %>"
+                      data-nama="<%= p.nama %>"
+                      data-kategori="<%= p.kategori %>"
+                      data-harga="<%= p.harga %>"
+                      data-stock="<%= p.stock %>"
+                      onclick="openEditModal(this)">
+                      <i class="bi bi-pencil-square"></i> Edit
+                    </button>
+                    <form action="/admin/produk/hapus/<%= p.id %>" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk <%= p.nama %>?')">
+                      <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill">
+                        <i class="bi bi-trash"></i> Hapus
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add -->
+<div class="modal fade" id="modalTambah" tabindex="-1" aria-labelledby="modalTambahLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+      <div class="modal-header border-0 bg-light py-3 px-4" style="border-top-left-radius: 12px; border-top-right-radius: 12px;">
+        <h5 class="modal-title fw-bold text-dark" id="modalTambahLabel"><i class="bi bi-plus-circle text-primary me-2"></i> Tambah Produk</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/admin/produk/tambah" method="POST">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Nama Produk</label>
+            <input type="text" name="nama" class="form-control py-2 px-3" placeholder="Contoh: Laptop ASUS" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Kategori</label>
+            <select name="kategori" class="form-select py-2 px-3" required>
+              <option value="">-- Pilih Kategori --</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Aksesoris">Aksesoris</option>
+              <option value="Storage">Storage</option>
+              <option value="Komponen">Komponen</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Harga (Rp)</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-secondary">Rp</span>
+              <input type="number" name="harga" class="form-control py-2 px-3" min="0" placeholder="Contoh: 500000" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Stock Awal</label>
+            <input type="number" name="stock" class="form-control py-2 px-3" min="0" placeholder="Contoh: 20" required>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light py-3 px-4" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+          <button type="button" class="btn btn-outline-secondary px-4 rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary px-4 rounded-pill">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal fade" id="modalEdit" tabindex="-1" aria-labelledby="modalEditLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+      <div class="modal-header border-0 bg-light py-3 px-4" style="border-top-left-radius: 12px; border-top-right-radius: 12px;">
+        <h5 class="modal-title fw-bold text-dark" id="modalEditLabel"><i class="bi bi-pencil-square text-primary me-2"></i> Edit Produk</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="formEdit" action="" method="POST">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Nama Produk</label>
+            <input type="text" name="nama" id="editNama" class="form-control py-2 px-3" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Kategori</label>
+            <select name="kategori" id="editKategori" class="form-select py-2 px-3" required>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Aksesoris">Aksesoris</option>
+              <option value="Storage">Storage</option>
+              <option value="Komponen">Komponen</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Harga (Rp)</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-secondary">Rp</span>
+              <input type="number" name="harga" id="editHarga" class="form-control py-2 px-3" min="0" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Stock</label>
+            <input type="number" name="stock" id="editStock" class="form-control py-2 px-3" min="0" required>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light py-3 px-4" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+          <button type="button" class="btn btn-outline-secondary px-4 rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary px-4 rounded-pill">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openEditModal(button) {
+    const id = button.getAttribute('data-id');
+    const nama = button.getAttribute('data-nama');
+    const kategori = button.getAttribute('data-kategori');
+    const harga = button.getAttribute('data-harga');
+    const stock = button.getAttribute('data-stock');
+
+    document.getElementById('formEdit').action = '/admin/produk/edit/' + id;
+    document.getElementById('editNama').value = nama;
+    document.getElementById('editHarga').value = harga;
+    document.getElementById('editStock').value = stock;
+    
+    const sel = document.getElementById('editKategori');
+    for (let opt of sel.options) {
+      opt.selected = opt.value === kategori;
+    }
+    const editModal = new bootstrap.Modal(document.getElementById('modalEdit'));
+    editModal.show();
+  }
+</script>
+
+<%- include('../layouts/footer') %>
